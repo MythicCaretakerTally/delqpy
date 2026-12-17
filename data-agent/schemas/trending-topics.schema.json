@@ -1,0 +1,200 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "trending-topics.json",
+  "description": "Complete output of the generalized world event researcher. null means unknown or not applicable. Caps not expressible here are applied by code: pending 8 penny, 8 regular, 5 both; current 5, 5, 5; resolved 15 and removed 24 hours after they first appear; unverified 8; breaking 3 (the schema accepts up to 6 so code can keep the most material). first_seen, last_seen, run_count, change, overdue, held and entered_resolved_at on entries, and breaking_log at the top, are filled by code, never by the agent.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "as_of", "run_id", "coverage", "breaking", "breaking_check", "breaking_log", "pending", "current", "resolved", "unverified", "observations", "dropped"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "as_of": { "$ref": "#/$defs/timestamp" },
+    "run_id": { "type": "string", "minLength": 1, "maxLength": 40 },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["passes", "gaps"],
+      "properties": {
+        "passes": {
+          "type": ["array", "null"],
+          "items": { "enum": ["general", "penny"] },
+          "uniqueItems": true,
+          "maxItems": 2
+        },
+        "gaps": {
+          "type": ["array", "null"],
+          "items": { "type": "string", "maxLength": 120 },
+          "maxItems": 8
+        }
+      }
+    },
+    "breaking": {
+      "type": ["array", "null"],
+      "minItems": 1,
+      "maxItems": 6,
+      "items": { "$ref": "#/$defs/entry" }
+    },
+    "breaking_check": {
+      "type": ["array", "null"],
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["event", "decision", "note"],
+        "properties": {
+          "event": { "type": "string", "maxLength": 100 },
+          "decision": { "enum": ["flagged", "already_flagged", "not_in_window", "not_verified", "not_significant"] },
+          "note": { "type": ["string", "null"], "maxLength": 120 }
+        }
+      }
+    },
+    "breaking_log": {
+      "type": "array",
+      "maxItems": 40,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "flagged_at", "title"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "flagged_at": { "$ref": "#/$defs/timestamp" },
+          "title": { "type": "string", "maxLength": 100 }
+        }
+      }
+    },
+    "pending": { "type": "array", "maxItems": 40, "items": { "$ref": "#/$defs/entry" } },
+    "current": { "type": "array", "maxItems": 40, "items": { "$ref": "#/$defs/entry" } },
+    "resolved": { "type": "array", "maxItems": 40, "items": { "$ref": "#/$defs/entry" } },
+    "unverified": { "type": "array", "maxItems": 20, "items": { "$ref": "#/$defs/entry" } },
+    "observations": {
+      "type": ["array", "null"],
+      "items": { "type": "string", "maxLength": 200 },
+      "maxItems": 5
+    },
+    "dropped": {
+      "type": ["array", "null"],
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "reason"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "reason": { "enum": ["resolved", "cancelled", "irrelevant", "duplicate", "no_channel", "capped", "other"] }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "timestamp": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$" },
+    "nullableTimestamp": { "type": ["string", "null"], "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$" },
+    "nullableDateOrTimestamp": { "type": ["string", "null"], "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2}Z)?$" },
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{2,59}$" },
+    "ticker": { "type": "string", "pattern": "^[A-Z][A-Z.]{0,5}$" },
+    "shortList": {
+      "type": ["array", "null"],
+      "items": { "type": "string", "minLength": 1, "maxLength": 40 },
+      "uniqueItems": true,
+      "maxItems": 4
+    },
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rank", "id", "title", "category", "affects", "channel", "status", "verification", "materiality",
+        "summary", "impact", "next_development", "stage", "expected_at", "expected_precision",
+        "started_at", "occurred_at", "last_development_at", "resolved_at", "outcome", "outcome_vs_expectation",
+        "flags", "evidence", "independent_sources", "already_moved", "notes",
+        "first_seen", "last_seen", "run_count", "change", "overdue", "held", "entered_resolved_at"
+      ],
+      "properties": {
+        "rank": { "type": ["integer", "null"], "minimum": 1 },
+        "id": { "$ref": "#/$defs/id" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "category": {
+          "enum": [
+            "monetary_policy", "geopolitics", "sanctions_trade", "regulation_legal", "earnings_corporate", "fda_clinical",
+            "mna_deal", "listing_filing", "macro_data", "energy_commodities", "supply_chain", "technology",
+            "health_outbreak", "disaster_weather", "election_political", "cyber", "labor", "other"
+          ]
+        },
+        "affects": { "enum": ["penny", "regular", "both"] },
+        "channel": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["tickers", "sectors", "themes", "regions", "commodities"],
+          "properties": {
+            "tickers": {
+              "type": ["array", "null"],
+              "items": { "$ref": "#/$defs/ticker" },
+              "uniqueItems": true,
+              "maxItems": 6
+            },
+            "sectors": { "$ref": "#/$defs/shortList" },
+            "themes": { "$ref": "#/$defs/shortList" },
+            "regions": { "$ref": "#/$defs/shortList" },
+            "commodities": { "$ref": "#/$defs/shortList" }
+          }
+        },
+        "status": { "enum": ["scheduled", "reported", "confirmed", "disputed", "postponed", "cancelled"] },
+        "verification": { "enum": ["confirmed_primary", "reported_media", "claimed_unverified"] },
+        "materiality": { "type": "integer", "minimum": 1, "maximum": 5 },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "impact": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["text", "direction", "basis"],
+          "properties": {
+            "text": { "type": ["string", "null"], "maxLength": 200 },
+            "direction": { "enum": ["tailwind", "headwind", "mixed", "unclear", null] },
+            "basis": { "enum": ["stated", "inferred", null] }
+          }
+        },
+        "next_development": { "type": ["string", "null"], "maxLength": 150 },
+        "stage": { "enum": ["emerging", "escalating", "steady", "de_escalating", "resolving", null] },
+        "expected_at": { "$ref": "#/$defs/nullableDateOrTimestamp" },
+        "expected_precision": { "enum": ["exact", "day", "week", "month", "unknown", null] },
+        "started_at": { "$ref": "#/$defs/nullableDateOrTimestamp" },
+        "occurred_at": { "$ref": "#/$defs/nullableTimestamp" },
+        "last_development_at": { "$ref": "#/$defs/nullableDateOrTimestamp" },
+        "resolved_at": { "$ref": "#/$defs/nullableDateOrTimestamp" },
+        "outcome": { "type": ["string", "null"], "maxLength": 200 },
+        "outcome_vs_expectation": { "enum": ["as_expected", "positive_surprise", "negative_surprise", "partial", "postponed", null] },
+        "flags": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "issuer_press_release_only", "single_source", "conflicting_reports", "state_media", "social_origin",
+              "stale_source", "unreadable_source", "date_uncertain", "translation_uncertain"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "evidence": {
+          "type": "array",
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["kind", "source", "text", "published_at", "url"],
+            "properties": {
+              "kind": { "enum": ["primary_document", "official_statement", "wire_report", "media_report", "data_release", "market_record", null] },
+              "source": { "type": ["string", "null"], "maxLength": 60 },
+              "text": { "type": ["string", "null"], "maxLength": 200 },
+              "published_at": { "$ref": "#/$defs/nullableDateOrTimestamp" },
+              "url": { "type": ["string", "null"], "pattern": "^https?://", "maxLength": 300 }
+            }
+          }
+        },
+        "independent_sources": { "type": ["integer", "null"], "minimum": 0 },
+        "already_moved": { "enum": ["yes", "no", "unknown"] },
+        "notes": { "type": ["string", "null"], "maxLength": 200 },
+        "first_seen": { "$ref": "#/$defs/nullableTimestamp" },
+        "last_seen": { "$ref": "#/$defs/nullableTimestamp" },
+        "run_count": { "type": ["integer", "null"], "minimum": 1 },
+        "change": { "enum": ["new", "changed", "unchanged", null] },
+        "overdue": { "type": ["boolean", "null"] },
+        "held": { "type": ["boolean", "null"] },
+        "entered_resolved_at": { "$ref": "#/$defs/nullableTimestamp" }
+      }
+    }
+  }
+}

@@ -1,0 +1,182 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "sentiment-rankings.json",
+  "description": "Complete output of the stock market sentiment researcher. null means unknown or not applicable. Caps not expressible here: at most 8 signals per kind, applied by code.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "as_of", "run_id", "session", "coverage", "signals", "observations", "unranked", "dropped"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "as_of": { "$ref": "#/$defs/timestamp" },
+    "run_id": { "type": "string", "minLength": 1, "maxLength": 40 },
+    "session": { "enum": ["pre_market", "regular", "after_hours", "closed"] },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["passes", "gaps"],
+      "properties": {
+        "passes": {
+          "type": ["array", "null"],
+          "items": { "enum": ["penny", "regular"] },
+          "uniqueItems": true,
+          "maxItems": 2
+        },
+        "gaps": {
+          "type": ["array", "null"],
+          "items": { "type": "string", "maxLength": 120 },
+          "maxItems": 8
+        }
+      }
+    },
+    "signals": {
+      "type": "array",
+      "maxItems": 16,
+      "items": { "$ref": "#/$defs/signal" }
+    },
+    "observations": {
+      "type": ["array", "null"],
+      "items": { "type": "string", "maxLength": 200 },
+      "maxItems": 5
+    },
+    "unranked": {
+      "type": ["array", "null"],
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["ticker", "note"],
+        "properties": {
+          "ticker": { "$ref": "#/$defs/ticker" },
+          "note": { "type": ["string", "null"], "maxLength": 120 }
+        }
+      }
+    },
+    "dropped": {
+      "type": ["array", "null"],
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["ticker", "reason"],
+        "properties": {
+          "ticker": { "$ref": "#/$defs/ticker" },
+          "reason": { "enum": ["faded", "unconfirmed_twice", "no_independent_voice", "out_of_scope", "capped", "other"] }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "timestamp": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$" },
+    "nullableTimestamp": { "type": ["string", "null"], "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$" },
+    "ticker": { "type": "string", "pattern": "^[A-Z][A-Z.]{0,5}$" },
+    "signal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rank", "ticker", "kind",
+        "direction", "strength", "stage", "basis", "horizon", "trend", "status",
+        "seen_runs", "first_seen", "last_seen", "breadth", "catalyst",
+        "manipulation_risk", "manipulation_marks", "flags", "filing_check",
+        "evidence", "rationale", "notes"
+      ],
+      "properties": {
+        "rank": { "type": ["integer", "null"], "minimum": 1 },
+        "ticker": { "$ref": "#/$defs/ticker" },
+        "kind": { "enum": ["penny", "regular"] },
+        "direction": { "enum": ["bullish", "bearish", "contested"] },
+        "strength": { "type": "integer", "minimum": 1, "maximum": 5 },
+        "stage": { "enum": ["emerging", "heating_up", "peaking", "cooling"] },
+        "basis": { "enum": ["reaction", "expectation", "both"] },
+        "horizon": { "enum": ["intraday", "multi_day", "unstated"] },
+        "trend": { "enum": ["new", "strengthening", "flat", "cooling", "reversing", null] },
+        "status": { "enum": ["new", "reconfirmed", "held", null] },
+        "seen_runs": { "type": ["integer", "null"], "minimum": 1 },
+        "first_seen": { "$ref": "#/$defs/nullableTimestamp" },
+        "last_seen": { "$ref": "#/$defs/nullableTimestamp" },
+        "breadth": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["count", "names", "types", "event_echo"],
+          "properties": {
+            "count": { "type": ["integer", "null"], "minimum": 0 },
+            "names": {
+              "type": ["array", "null"],
+              "items": { "type": "string", "maxLength": 40 },
+              "maxItems": 8
+            },
+            "types": {
+              "type": ["array", "null"],
+              "items": { "enum": ["social", "forum", "media", "analyst", "aggregator", "press_release", "regulator", "other"] },
+              "uniqueItems": true
+            },
+            "event_echo": { "type": ["boolean", "null"] }
+          }
+        },
+        "catalyst": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["text", "type", "verification"],
+          "properties": {
+            "text": { "type": ["string", "null"], "maxLength": 120 },
+            "type": {
+              "enum": [
+                "earnings", "analyst_action", "filing", "regulatory_clinical", "contract_deal",
+                "corporate_action", "macro_political", "squeeze_flow", "product", "legal",
+                "other", "none_claimed", null
+              ]
+            },
+            "verification": { "enum": ["confirmed_primary", "reported_media", "claimed_unverified", "none_found", null] }
+          }
+        },
+        "manipulation_risk": { "enum": ["low", "medium", "high"] },
+        "manipulation_marks": {
+          "type": ["array", "null"],
+          "items": {
+            "enum": ["new_or_low_history_accounts", "copied_text", "paid_promotion", "thin_microcap_spike", "urgent_calls", "coordinated_posting"]
+          },
+          "uniqueItems": true
+        },
+        "flags": {
+          "type": "array",
+          "items": {
+            "enum": ["no_filing", "dilution", "going_concern", "reverse_split", "listing_notice", "halted", "low_float", "sub_dollar", "micro_cap"]
+          },
+          "uniqueItems": true
+        },
+        "filing_check": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": ["status", "forms", "checked_at"],
+          "properties": {
+            "status": { "enum": ["matched", "not_found", "blocked", "not_checked", null] },
+            "forms": {
+              "type": ["array", "null"],
+              "items": { "type": "string", "maxLength": 12 },
+              "maxItems": 6
+            },
+            "checked_at": { "$ref": "#/$defs/nullableTimestamp" }
+          }
+        },
+        "evidence": {
+          "type": "array",
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["stance", "kind", "source", "who", "text", "posted_at", "url"],
+            "properties": {
+              "stance": { "enum": ["bullish", "bearish", null] },
+              "kind": { "enum": ["attributed_expectation", "crowd_chatter", "media_analyst_call", "attention_only", null] },
+              "source": { "type": ["string", "null"], "maxLength": 60 },
+              "who": { "type": ["string", "null"], "maxLength": 60 },
+              "text": { "type": ["string", "null"], "maxLength": 200 },
+              "posted_at": { "$ref": "#/$defs/nullableTimestamp" },
+              "url": { "type": ["string", "null"], "pattern": "^https?://", "maxLength": 300 }
+            }
+          }
+        },
+        "rationale": { "type": ["string", "null"], "maxLength": 200 },
+        "notes": { "type": ["string", "null"], "maxLength": 200 }
+      }
+    }
+  }
+}

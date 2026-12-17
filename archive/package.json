@@ -1,0 +1,24 @@
+{
+  "name": "data",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node src/index.ts",
+    "dev": "node --watch src/index.ts",
+    "x:check": "node src/x/xCli.ts check",
+    "x:post": "node src/x/xCli.ts post",
+    "report:15": "node src/reports/cli.ts report 15-minute",
+    "report:1h": "node src/reports/cli.ts report 1-hour",
+    "report:pre": "node src/reports/cli.ts report pre-market",
+    "report:post": "node src/reports/cli.ts report post-market",
+    "typecheck": "tsc --noEmit"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.5",
+    "typescript": "7.0.2"
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "agent": {
+    "stock-market-sentiment-researcher": {
+      "description": "Aggregates short-term stock market sentiment for US-listed securities from across the open web",
+      "mode": "primary",
+      "prompt": "{file:./system-prompts/stock-market-sentiment-researcher.md}",
+      "permission": {
+        "read": {
+          "*": "allow",
+          "*.env": "deny",
+          "*.env.*": "deny",
+          "agents/generalized_world_event_researcher/**": "deny",
+          "**/agents/generalized_world_event_researcher/**": "deny"
+        },
+        "edit": {
+          "*": "deny",
+          "agents/stock_market_sentiment_researcher/**": "allow",
+          "**/agents/stock_market_sentiment_researcher/**": "allow"
+        },
+        "bash": "deny",
+        "webfetch": "allow",
+        "external_directory": "deny",
+        "doom_loop": "deny",
+        "question": "deny"
+      }
+    },
+    "generalized-world-event-researcher": {
+      "description": "Finds verifiable real-world news and scheduled events that could affect US-listed penny and regular stocks",
+      "mode": "primary",
+      "prompt": "{file:./system-prompts/generalized-world-event-researcher.md}",
+      "permission": {
+        "read": {
+          "*": "allow",
+          "*.env": "deny",
+          "*.env.*": "deny",
+          "agents/stock_market_sentiment_researcher/**": "deny",
+          "**/agents/stock_market_sentiment_researcher/**": "deny"
+        },
+        "edit": {
+          "*": "deny",
+          "agents/generalized_world_event_researcher/**": "allow",
+          "**/agents/generalized_world_event_researcher/**": "allow"
+        },
+        "bash": "deny",
+        "webfetch": "allow",
+        "external_directory": "deny",
+        "doom_loop": "deny",
+        "question": "deny"
+      }
+    },
+    "stock-world-event-associator": {
+      "description": "Says which of the newest world events relate to each stock in a batch; it has no tools and answers with JSON only",
+      "mode": "primary",
+      "prompt": "{file:./system-prompts/stock-world-event-associator.md}",
+      "permission": {
+        "*": "deny",
+        "read": "deny",
+        "edit": "deny",
+        "bash": "deny",
+        "webfetch": "deny",
+        "websearch": "deny",
+        "glob": "deny",
+        "grep": "deny",
+        "list": "deny",
+        "task": "deny",
+        "todowrite": "deny",
+        "skill": "deny",
+        "question": "deny",
+        "external_directory": "deny",
+        "doom_loop": "deny"
+      }
+    }
+  }
+}

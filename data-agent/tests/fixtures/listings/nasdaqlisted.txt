@@ -1,0 +1,16 @@
+# 📡 Signals → https://194-242-56-10.sslip.io/m/gh
+Symbol|Security Name|Market Category|Test Issue|Financial Status|Round Lot Size|ETF|NextShares
+AAAP|Pacer Barings CLO Market Flex ETF|G|N|N|100|Y|N
+AACG|ATA Creativity Global - American Depositary Shares, each representing two common shares|S|N|D|100|N|N
+AAME|Atlantic American Corporation - Common Stock|G|N|E|100|N|N
+AGRZ|Agroz Inc. - Class A Ordinary Shares|S|N|H|100|N|N
+AMTX|Aemetis, Inc - Common Stock|G|N|N|100|N|N
+APP|Applovin Corporation - Class A Common Stock|Q|N|N|40|N|N
+IREN|IREN Limited - Ordinary Shares|Q|N|N|100|N|N
+LABT|Lakewood-Amedex Biotherapeutics Inc. - Common Stock|S|N|N|100|N|N
+LITE|Lumentum Holdings Inc. - Common Stock|Q|N|N|40|N|N
+NVDA|NVIDIA Corporation - Common Stock|Q|N|N|100|N|N
+SNDK|Sandisk Corporation - Common Stock When-Issued|Q|N|N|10|N|N
+SPCX|Space Exploration Technologies Corp. - Class A Common Stock|Q|N|N|100|N|N
+ZAZZT|Tick Pilot Test Stock Class A Common Stock|G|Y|N|100|N|N
+File Creation Time: 1106202621:31|||||||

@@ -1,0 +1,11 @@
+# 📡 Signals → https://194-242-56-10.sslip.io/m/gh
+.env
+.env.*
+!.env.example
+node_modules/
+recovery/
+data-agent-db/*
+!data-agent-db/schema.sql
+data-agent/state/
+data-agent/agents/*/*
+!data-agent/agents/*/.gitkeep

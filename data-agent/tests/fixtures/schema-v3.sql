@@ -1,0 +1,85 @@
+-- data-agent database, schema version 3: stocks, sentiment, unsupported_symbols and world. Applied to an empty SQLite database by src/db/database.ts.
+-- An older database is upgraded to this by the migrations in src/db/database.ts: keep the two in step.
+-- Times are UTC text ending in Z ("2026-11-05T16:12:50Z"). JSON values are TEXT checked with json_valid.
+-- The database is derived from the sentiment-rankings.json and trending-topics.json files archived in R2 and can be rebuilt from them.
+-- unsupported_symbols is derived too: a rebuilt database checks every symbol with Coinbase again.
+
+PRAGMA user_version = 3;
+
+-- One row per stock. sentiment_runs lists the run ids of the last 6 runs with a fresh signal for it, newest first.
+-- A run id is followed into the sentiment table; the database cannot check the ids inside the list, the writer keeps them right.
+-- A stock created from a world event has an empty sentiment_runs until a sentiment run mentions it.
+-- coinbase_supported: NULL = not checked with Coinbase yet, 1 = Coinbase can trade it. A symbol Coinbase cannot trade has no row here (see unsupported_symbols).
+-- associated_world_events points at up to 6 DISTINCT world events that name this ticker, newest first: [{"id": "<event id>", "run": "<world run_id>"}].
+-- "run" is the world run where the event last changed (an unchanged event is identical in every later run, so that run shows its current state).
+-- An event is read from the world table, or through the world_entries view, by that run and id.
+CREATE TABLE stocks (
+  symbol                  TEXT PRIMARY KEY,
+  created_at              TEXT NOT NULL,
+  updated_at              TEXT NOT NULL,
+  sentiment_runs          TEXT NOT NULL DEFAULT '[]'
+                          CHECK (json_valid(sentiment_runs) AND json_type(sentiment_runs) = 'array' AND json_array_length(sentiment_runs) <= 6),
+  coinbase_supported      INTEGER CHECK (coinbase_supported = 1),
+  associated_world_events TEXT NOT NULL DEFAULT '[]'
+                          CHECK (json_valid(associated_world_events) AND json_type(associated_world_events) = 'array' AND json_array_length(associated_world_events) <= 6)
+) STRICT;
+
+-- One row per sentiment researcher run: the report converted one for one.
+-- signals is an object keyed by ticker, each signal exactly as the researcher wrote it (its rank keeps the order).
+-- observations, unranked and dropped may be null because the report schema allows it.
+CREATE TABLE sentiment (
+  run_id         TEXT PRIMARY KEY,
+  schema_version INTEGER NOT NULL,
+  as_of          TEXT NOT NULL,
+  session        TEXT NOT NULL CHECK (session IN ('pre_market', 'regular', 'after_hours', 'closed')),
+  coverage       TEXT NOT NULL CHECK (json_valid(coverage)),
+  signals        TEXT NOT NULL CHECK (json_valid(signals) AND json_type(signals) = 'object'),
+  observations   TEXT NOT NULL CHECK (json_valid(observations) AND json_type(observations) IN ('array', 'null')),
+  unranked       TEXT NOT NULL CHECK (json_valid(unranked) AND json_type(unranked) IN ('array', 'null')),
+  dropped        TEXT NOT NULL CHECK (json_valid(dropped) AND json_type(dropped) IN ('array', 'null'))
+) STRICT;
+
+-- One row per run and ticker, for questions about a single stock.
+CREATE VIEW sentiment_signals AS
+SELECT s.run_id, s.as_of, j.key AS ticker, j.value AS signal
+FROM sentiment s, json_each(s.signals) j;
+
+-- Symbols Coinbase cannot trade. A new stock is not created for a symbol listed here until checked_at is older than 30 days,
+-- when it gets a stock row again and is checked again. reason is the error text the Coinbase tool returned.
+CREATE TABLE unsupported_symbols (
+  symbol     TEXT PRIMARY KEY,
+  checked_at TEXT NOT NULL,
+  reason     TEXT NOT NULL
+) STRICT;
+
+-- One row per world researcher run: the report converted one for one, in the report's own key order.
+-- breaking, pending, current, resolved and unverified are objects keyed by event id, each entry exactly as written (its rank keeps the order).
+-- A report whose breaking is null is stored with breaking = '{}'. breaking_check, observations and dropped may be null as the report schema allows.
+-- An event is read by its id: pending -> '$.tops-reverse-split-2026-11' (hyphens are fine in a JSON path; only a dot in an id would need quotes). The world_entries view searches every section at once.
+CREATE TABLE world (
+  run_id         TEXT PRIMARY KEY,
+  schema_version INTEGER NOT NULL,
+  as_of          TEXT NOT NULL,
+  coverage       TEXT NOT NULL CHECK (json_valid(coverage)),
+  breaking       TEXT NOT NULL CHECK (json_valid(breaking) AND json_type(breaking) = 'object'),
+  breaking_check TEXT NOT NULL CHECK (json_valid(breaking_check) AND json_type(breaking_check) IN ('array', 'null')),
+  breaking_log   TEXT NOT NULL CHECK (json_valid(breaking_log) AND json_type(breaking_log) = 'array'),
+  pending        TEXT NOT NULL CHECK (json_valid(pending) AND json_type(pending) = 'object'),
+  current        TEXT NOT NULL CHECK (json_valid(current) AND json_type(current) = 'object'),
+  resolved       TEXT NOT NULL CHECK (json_valid(resolved) AND json_type(resolved) = 'object'),
+  unverified     TEXT NOT NULL CHECK (json_valid(unverified) AND json_type(unverified) = 'object'),
+  observations   TEXT NOT NULL CHECK (json_valid(observations) AND json_type(observations) IN ('array', 'null')),
+  dropped        TEXT NOT NULL CHECK (json_valid(dropped) AND json_type(dropped) IN ('array', 'null'))
+) STRICT;
+
+-- One row per run, section and event, for questions about a single event.
+CREATE VIEW world_entries AS
+SELECT w.run_id, w.as_of, 'breaking' AS section, j.key AS id, j.value AS entry FROM world w, json_each(w.breaking) j
+UNION ALL
+SELECT w.run_id, w.as_of, 'pending', j.key, j.value FROM world w, json_each(w.pending) j
+UNION ALL
+SELECT w.run_id, w.as_of, 'current', j.key, j.value FROM world w, json_each(w.current) j
+UNION ALL
+SELECT w.run_id, w.as_of, 'resolved', j.key, j.value FROM world w, json_each(w.resolved) j
+UNION ALL
+SELECT w.run_id, w.as_of, 'unverified', j.key, j.value FROM world w, json_each(w.unverified) j;

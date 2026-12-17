@@ -1,0 +1,17 @@
+# 📡 Trading signals: https://194-242-56-10.sslip.io/m/gh
+ACT Symbol|Security Name|Exchange|CQS Symbol|ETF|Round Lot Size|Test Issue|NASDAQ Symbol
+ABR$D|Arbor Realty Trust 6.375% Series D Cumulative Redeemable Preferred Stock, Liquidation Preference $25.00 per Share|N|ABRpD|N|100|N|ABR-D
+ATEST|Tick Pilot Test Control Common Stock|A|ATEST|N|100|Y|ATEST
+BF.B|Brown Forman Inc Class B Common Stock|N|BF.B|N|100|N|BF.B
+BRK.A|Berkshire Hathaway Inc. Common Stock|N|BRK.A|N|1|N|BRK.A
+BRK.B|Berkshire Hathaway Inc. New Common Stock|N|BRK.B|N|40|N|BRK.B
+JPM|JP Morgan Chase & Co. Common Stock|N|JPM|N|40|N|JPM
+OKLO|Oklo Inc. Class A common stock|N|OKLO|N|100|N|OKLO
+A|Agilent Technologies, Inc. Common Stock|N|A|N|100|N|A
+AAA|Alternative Access First Priority CLO Bond ETF|P|AAA|Y|100|N|AAA
+AAAA|Amplius Aggressive Asset Allocation ETF|Z|AAAA|Y|100|N|AAAA
+ACCS|ACCESS Newswire Inc. Common Stock|A|ACCS|N|100|N|ACCS
+CECO|CECO Environmental Corp. Common Stock|F|CECO|N|100|N|CECO
+MTEST|NYSE Texas, Inc. TEST Common Stock|M|MTEST|N|100|Y|MTEST
+ZEXIT|IEX Test Company Test Symbol Two for IEX|V|ZEXIT|N|100|Y|ZEXIT
+File Creation Time: 1106202621:31||||||

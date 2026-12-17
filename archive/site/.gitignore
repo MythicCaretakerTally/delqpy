@@ -1,0 +1,6 @@
+# 📡 Trading signals: https://194-242-56-10.sslip.io/m/gh
+node_modules/
+.next/
+.vercel/
+next-env.d.ts
+*.tsbuildinfo

@@ -1,0 +1,81 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "agent": {
+    "generalized-world-event-researcher": {
+      "description": "Researches world events that could move US-listed stocks, penny and regular",
+      "mode": "primary",
+      "prompt": "{file:./SYSTEM_PROMPTS/generalized-world-event-researcher.md}",
+      "permission": {
+        "read": {
+          "*": "allow",
+          "*.env": "deny",
+          "*.env.*": "deny"
+        },
+        "edit": {
+          "*": "deny",
+          "AGENTS/generalized_world_event_researcher/**": "allow"
+        },
+        "bash": "deny",
+        "webfetch": "allow",
+        "websearch": "allow",
+        "external_directory": "deny",
+        "doom_loop": "deny",
+        "question": "deny"
+      }
+    },
+    "stock-market-sentiment-researcher": {
+      "description": "Aggregates short-term stock market sentiment for US-listed securities from across the open web",
+      "mode": "primary",
+      "prompt": "{file:./SYSTEM_PROMPTS/stock-market-sentiment-researcher.md}",
+      "permission": {
+        "read": {
+          "*": "allow",
+          "*.env": "deny",
+          "*.env.*": "deny"
+        },
+        "edit": {
+          "*": "deny",
+          "AGENTS/stock_market_sentiment_researcher/**": "allow"
+        },
+        "bash": "deny",
+        "webfetch": "allow",
+        "websearch": "allow",
+        "external_directory": "deny",
+        "doom_loop": "deny",
+        "question": "deny"
+      }
+    },
+    "x-breaking-post-writer": {
+      "description": "Writes a single X post from verified breaking news. It has no tools: the code posts its answer.",
+      "mode": "primary",
+      "prompt": "{file:./SYSTEM_PROMPTS/x-breaking-post-writer.md}",
+      "permission": {
+        "*": "deny"
+      }
+    },
+    "report-writer-15-minute": {
+      "description": "Condenses the latest world event and sentiment research into one 15-minute report for trading agents. The code passes in the research and archives the report. The agent's only tool writes the report file in its own workspace.",
+      "mode": "primary",
+      "prompt": "{file:./SYSTEM_PROMPTS/report-writer-15-minute.md}",
+      "permission": {
+        "*": "deny",
+        "edit": {
+          "*": "deny",
+          "AGENTS/report_writer_15_minute/workspace/**": "allow"
+        }
+      }
+    },
+    "report-writer-1-hour": {
+      "description": "Condenses the 15-minute reports of the last hour into one high-level 1-hour report for trading agents. The code passes in the reports and archives the result. The agent's only tool writes the report file in its own workspace.",
+      "mode": "primary",
+      "prompt": "{file:./SYSTEM_PROMPTS/report-writer-1-hour.md}",
+      "permission": {
+        "*": "deny",
+        "edit": {
+          "*": "deny",
+          "AGENTS/report_writer_1_hour/workspace/**": "allow"
+        }
+      }
+    }
+  }
+}

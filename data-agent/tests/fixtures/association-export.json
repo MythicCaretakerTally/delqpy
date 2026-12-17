@@ -1,0 +1,164 @@
+{
+ "info": {
+  "id": "ses_e46f08f55ffeja1QcLVPojGPEd",
+  "slug": "tidy-meadow",
+  "projectID": "global",
+  "directory": "/tmp/claude-1000/-home-justin-code-data-agent/04f2644d-9143-446e-8b21-9ccf17261984/scratchpad/assoc-test/batch2/xhigh",
+  "path": "tmp/claude-1000/-home-justin-code-data-agent/04f2644d-9143-446e-8b21-9ccf17261984/scratchpad/assoc-test/batch2/xhigh",
+  "title": "Stock event batch mapping for ELF, APP, IREN, PLCE, ARM",
+  "agent": "associator",
+  "model": {
+   "id": "claude-haiku-5-5",
+   "providerID": "opencode-go",
+   "variant": "xhigh"
+  },
+  "version": "1.18.18",
+  "summary": {
+   "additions": 0,
+   "deletions": 0,
+   "files": 0
+  },
+  "cost": 0.00233815,
+  "tokens": {
+   "input": 4,
+   "output": 2393,
+   "reasoning": 0,
+   "cache": {
+    "read": 0,
+    "write": 9130
+   }
+  },
+  "permission": [
+   {
+    "permission": "question",
+    "pattern": "*",
+    "action": "deny"
+   },
+   {
+    "permission": "plan_enter",
+    "pattern": "*",
+    "action": "deny"
+   },
+   {
+    "permission": "plan_exit",
+    "pattern": "*",
+    "action": "deny"
+   }
+  ],
+  "time": {
+   "created": 1794106159274,
+   "updated": 1794106172615
+  }
+ },
+ "messages": [
+  {
+   "info": {
+    "role": "user",
+    "time": {
+     "created": 1794106159313
+    },
+    "agent": "associator",
+    "model": {
+     "providerID": "opencode-go",
+     "modelID": "claude-haiku-5-5",
+     "variant": "xhigh"
+    },
+    "summary": {
+     "diffs": []
+    },
+    "id": "msg_1b90f70d1001cPYIUdJ9Bxbyx4",
+    "sessionID": "ses_e46f08f55ffeja1QcLVPojGPEd"
+   },
+   "parts": [
+    {
+     "type": "text",
+     "text": "[the first message: 16975 characters, left out of this fixture]",
+     "id": "prt_1b90f70d7001Ovv5cT7hus6pqO",
+     "sessionID": "ses_e46f08f55ffeja1QcLVPojGPEd",
+     "messageID": "msg_1b90f70d1001cPYIUdJ9Bxbyx4"
+    }
+   ]
+  },
+  {
+   "info": {
+    "parentID": "msg_1b90f70d1001cPYIUdJ9Bxbyx4",
+    "role": "assistant",
+    "mode": "associator",
+    "agent": "associator",
+    "variant": "xhigh",
+    "path": {
+     "cwd": "/tmp/claude-1000/-home-justin-code-data-agent/04f2644d-9143-446e-8b21-9ccf17261984/scratchpad/assoc-test/batch2/xhigh",
+     "root": "/"
+    },
+    "cost": 0.00233815,
+    "tokens": {
+     "total": 11527,
+     "input": 4,
+     "output": 2393,
+     "reasoning": 0,
+     "cache": {
+      "write": 9130,
+      "read": 0
+     }
+    },
+    "modelID": "claude-haiku-5-5",
+    "providerID": "opencode-go",
+    "time": {
+     "created": 1794106159744,
+     "completed": 1794106172533
+    },
+    "finish": "stop",
+    "id": "msg_1b90f7280001gPbj9Q0KlR6VDb",
+    "sessionID": "ses_e46f08f55ffeja1QcLVPojGPEd"
+   },
+   "parts": [
+    {
+     "type": "step-start",
+     "id": "prt_1b90f796f001K4yJ2VfouQJW4k",
+     "sessionID": "ses_e46f08f55ffeja1QcLVPojGPEd",
+     "messageID": "msg_1b90f7280001gPbj9Q0KlR6VDb"
+    },
+    {
+     "type": "reasoning",
+     "text": "[reasoning left out]",
+     "time": {
+      "start": 1794106161529,
+      "end": 1794106172470
+     },
+     "id": "prt_1b90f7978001q3ZQnDS1i5FUi0",
+     "sessionID": "ses_e46f08f55ffeja1QcLVPojGPEd",
+     "messageID": "msg_1b90f7280001gPbj9Q0KlR6VDb"
+    },
+    {
+     "type": "text",
+     "text": "{\"ELF\":[],\"APP\":[],\"IREN\":[],\"PLCE\":[],\"ARM\":[]}",
+     "time": {
+      "start": 1794106172482,
+      "end": 1794106172497
+     },
+     "id": "prt_1b90fa442001TDX5C5oVCkEAsX",
+     "sessionID": "ses_e46f08f55ffeja1QcLVPojGPEd",
+     "messageID": "msg_1b90f7280001gPbj9Q0KlR6VDb"
+    },
+    {
+     "reason": "stop",
+     "type": "step-finish",
+     "tokens": {
+      "total": 11527,
+      "input": 4,
+      "output": 2393,
+      "reasoning": 0,
+      "cache": {
+       "write": 9130,
+       "read": 0
+      }
+     },
+     "cost": 0.00233815,
+     "id": "prt_1b90fa45f001kZBCAMmDjI0uJj",
+     "sessionID": "ses_e46f08f55ffeja1QcLVPojGPEd",
+     "messageID": "msg_1b90f7280001gPbj9Q0KlR6VDb"
+    }
+   ]
+  }
+ ]
+}
